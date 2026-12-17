@@ -8,12 +8,59 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
-    // Display all students
+    // Display the student page
     public function index()
     {
-        $students = Student::all();
+        return view('student.list');
+    }
 
-        return view('student.list', compact('students'));
+    // Get student data with search and pagination
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $page = max(1, (int) $request->input('page', 1));
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search by name, email or phone
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Count matching students
+        $total = $query->count();
+
+        // Calculate total pages
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        // Make sure page number is valid
+        $page = min($page, $lastPage);
+
+        // Get students for current page
+        $students = $query
+            ->orderBy('id')
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get(['id', 'name', 'email', 'phone', 'date_of_birth']);
+
+        // Include calculated age in JSON
+        $students->each(function ($student) {
+            $student->append('age');
+        });
+
+        // Return student data as JSON
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage,
+        ]);
     }
 
     // Show the create form
