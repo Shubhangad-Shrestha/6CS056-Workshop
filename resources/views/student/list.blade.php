@@ -1,55 +1,79 @@
 
 <x-layouts.app>
-    <h1>Students</h1>
+
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">
+            Students
+        </h1>
+
+        <a
+            href="{{ route('students.create') }}"
+            class="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-center font-medium text-white hover:bg-blue-700"
+        >
+            + Add New Student
+        </a>
+    </div>
 
     <x-alert />
 
-    <a href="{{ route('students.create') }}" class="btn">
-        Add New Student
-    </a>
+    <div class="mb-6">
+        <label for="student-search" class="mb-2 block text-sm font-medium text-gray-700">
+            Search Students
+        </label>
 
-    <div class="form-group">
-        <label for="student-search">Search Students</label>
         <input
             type="search"
             id="student-search"
             placeholder="Search by name, email or phone..."
+            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:max-w-md"
         >
     </div>
 
-    <br><br>
+    <p id="student-error" class="mb-4 text-sm text-red-600"></p>
 
-    <p id="student-error" style="color: red;"></p>
+    <div class="overflow-x-auto rounded-xl bg-white shadow-md">
+        <table class="w-full min-w-[750px] text-left text-sm">
+            <thead class="bg-gray-900 text-white">
+                <tr>
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Name</th>
+                    <th class="px-4 py-3">Email</th>
+                    <th class="px-4 py-3">Phone</th>
+                    <th class="px-4 py-3">Age</th>
+                    <th class="px-4 py-3">Actions</th>
+                </tr>
+            </thead>
 
-    <table border="1" cellpadding="10" width="100%">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Age</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+            <tbody id="student-table-body" class="divide-y divide-gray-200 text-gray-700">
+                <tr>
+                    <td colspan="6" class="px-4 py-6 text-center text-gray-500">
+                        Loading students...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-        <tbody id="student-table-body">
-            <tr>
-                <td colspan="6">Loading students...</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <br>
-
-    <div>
-        <button type="button" id="previous-page" disabled>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <button
+            type="button"
+            id="previous-page"
+            disabled
+            class="rounded-lg bg-gray-600 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
             Previous
         </button>
 
-        <span id="student-page">Page 1</span>
+        <span id="student-page" class="text-sm font-medium text-gray-700">
+            Page 1
+        </span>
 
-        <button type="button" id="next-page" disabled>
+        <button
+            type="button"
+            id="next-page"
+            disabled
+            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
             Next
         </button>
     </div>
@@ -91,23 +115,22 @@
             const baseUrl = @json(url('/students'));
 
             return `
-                <tr>
-                    <td>${id}</td>
-                    <td>${escapeHTML(student.name)}</td>
-                    <td>${escapeHTML(student.email)}</td>
-                    <td>${escapeHTML(student.phone)}</td>
-                    <td>${escapeHTML(student.age ?? 'N/A')}</td>
-                    <td>
-                        <a href="${baseUrl}/${id}">View</a>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3">${id}</td>
+                    <td class="px-4 py-3 font-medium text-gray-900">${escapeHTML(student.name)}</td>
+                    <td class="px-4 py-3">${escapeHTML(student.email)}</td>
+                    <td class="px-4 py-3">${escapeHTML(student.phone)}</td>
+                    <td class="px-4 py-3">${escapeHTML(student.age ?? 'N/A')}</td>
+                    <td class="px-4 py-3">
+                        <a href="${baseUrl}/${id}" class="font-medium text-blue-600 hover:underline">View</a>
                         |
-                        <a href="${baseUrl}/${id}/edit">Edit</a>
+                        <a href="${baseUrl}/${id}/edit" class="font-medium text-green-600 hover:underline">Edit</a>
                         |
-                        <form action="${baseUrl}/${id}" method="POST"
-                              style="display:inline"
+                        <form action="${baseUrl}/${id}" method="POST" class="inline"
                               onsubmit="return confirm('Are you sure you want to delete this student?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit">Delete</button>
+                            <button type="submit" class="font-medium text-red-600 hover:underline cursor-pointer">Delete</button>
                         </form>
                     </td>
                 </tr>
@@ -166,7 +189,9 @@
                 if (data.students.length === 0) {
                     studentTableBody.innerHTML = `
                         <tr>
-                            <td colspan="6">No students found.</td>
+                            <td colspan="6" class="px-4 py-6 text-center text-gray-500">
+                                No students found.
+                            </td>
                         </tr>
                     `;
                 } else {
@@ -222,4 +247,5 @@
             loadStudents(1);
         });
     </script>
+
 </x-layouts.app>
